@@ -1,4 +1,5 @@
 # scENV
+
 单细胞转录组相关分析工具安装流程
 
 ------
@@ -8,10 +9,10 @@
 ### scanpy
 
 ```
-mamba create -n scanpy conda-forge:scanpy=1.11.5 -y
+mamba create -n scanpy conda-forge:scanpy=1.12.1 scikit-image -y
 
 mamba activate scanpy
-mamba install ipykernel -y
+
 
 # 为了联合使用R
 mamba install -c bioconda anndata2ri -y
@@ -23,9 +24,14 @@ mamba install conda-forge:python-igraph -y
 mamba install conda-forge::scikit-misc -y
 
 # 为了转成 R 格式 easySCF
-module purge;module load compiler/gcc/9.3.0
-mamba install scipy -y
-pip install --upgrade --force-reinstall git+https://github.com/Efdix/easySCF.git#subdirectory=py
+#module purge;module load compiler/gcc/9.3.0
+#mamba install scipy -y
+#pip install --upgrade --force-reinstall git+https://github.com/Efdix/easySCF.git#subdirectory=py
+
+# 为了统计
+mamba install conda-forge::statannotations -y
+
+mamba install ipykernel -y
 ```
 
 ```
@@ -39,21 +45,17 @@ conda deactivate
 ### scvi-tools
 
 ```
-mamba create -n scvi-tools conda-forge:scvi-tools=1.4.1 conda-forge:scanpy=1.11.5 -y
+mamba create -n scvi-tools conda-forge:scvi-tools=1.4.2 conda-forge:scanpy=1.12.1 -y
 
 mamba activate scvi-tools
-mamba install ipykernel -y
 
 mamba install conda-forge::scikit-misc -y
 mamba install -c conda-forge python-igraph -y
 
-module purge;module load compiler/gcc/9.3.0
-pip install scib-metrics
 
-# 交互式
-mamba install conda-forge::plotly -y
-mamba install conda-forge::nbformat -y
+mamba install ipykernel -y
 ```
+
 ```
 /work/home/acfrxahp1e/miniforge3/bin/conda init
 
@@ -61,17 +63,19 @@ conda activate scvi-tools
 python -m ipykernel install --name scvi-tools --display-name scvi-tools
 conda deactivate
 ```
+
 ### pertpy
 
 ```
-mamba create -n pertpy conda-forge:pertpy=1.0.4 conda-forge:scanpy=1.11.5 python=3.13 -y
+mamba create -n pertpy conda-forge:pertpy=1.0.6 conda-forge:scanpy=1.12.1 python=3.13 -y
 
-mamba activate pertpy
-mamba install ipykernel -y
+conda activate pertpy
 
 # 为了进行差异分析
 pip install 'pertpy[de]'
 pip install pydeseq2
+pip install decoupler
+
 
 # 为了用edger
 mamba install conda-forge::rpy2 -y
@@ -82,6 +86,12 @@ pip install 'pertpy[tcoda]'
 
 # 画图
 mamba install galaxy001::matplotlib_venn -y
+
+# 细胞比例工具 scanpro
+module purge;module load compiler/gcc/9.3.0 #gcc版本不对导致pip连一些基础的东西都装不上
+pip install scanpro
+
+mamba install ipykernel -y
 ```
 
 ```
@@ -92,62 +102,12 @@ python -m ipykernel install --name pertpy --display-name pertpy
 conda deactivate
 ```
 
-### pertpy (VS Code)
-
-```
-mamba create -n pertpy conda-forge:scanpy=1.11.5 python=3.13 -y
-
-mamba activate pertpy
-pip install scikit-misc
-pip install pertpy
-pip install pydeseq2
-```
-
-### scanpro
-
-```
-mamba create -n scanpro conda-forge:scanpy=1.11.5 -y
-
-mamba activate scanpro
-
-# 细胞比例工具
-module purge;module load compiler/gcc/9.3.0 #gcc版本不对导致pip连一些基础的东西都装不上
-pip install scanpro
-
-mamba install ipykernel -y
-```
-
-```
-/work/home/acfrxahp1e/miniforge3/bin/conda init
-
-conda activate scanpro
-python -m ipykernel install --name scanpro --display-name scanpro
-conda deactivate
-```
-
-### scikit-bio
-
-```
-mamba create -n scikit-bio conda-forge:scikit-bio conda-forge:scanpy=1.11.5 -y
-
-mamba activate scikit-bio
-mamba install ipykernel -y
-```
-
-```
-/work/home/acfrxahp1e/miniforge3/bin/conda init
-
-conda activate scikit-bio
-python -m ipykernel install --name scikit-bio --display-name scikit-bio
-conda deactivate
-```
-
 ### cellphonedb
 
 ```
-mamba create -n cpdb scanpy=1.11.5 -y
-
+mamba create -n cpdb scanpy=1.12.1 -y
 mamba activate cpdb
+
 module purge;module load compiler/gcc/9.3.0
 pip install cellphonedb
 
@@ -167,49 +127,59 @@ python -m ipykernel install --name cpdb --display-name cpdb
 conda deactivate
 ```
 
-### cellphonedb (VS Code)
+### CellChat
 
 ```
-mamba create -n cpdb -c tttpob -c bioconda -c conda-forge cellphonedb=5.0.1 scanpy=1.11.5 -y # Windows下似乎python不能3.14只能3.12
+mamba create -n cellchat bioconda::bioconductor-biocgenerics dnachun::r-cellchat=2.1.2 -y
+conda activate cellchat
 
-# 下载数据库cellphonedb-data-5.0.0.zip，注意要解压后其中的cellphonedb.zip才是真正的数据库，不能直接用cellphonedb-data-5.0.0.zip
-# https://github.com/ventolab/cellphonedb-data # v5.0.0
-# 存储路径：D:/System/Documents/GitHub/CellphoneDB/notebooks/data_tutorial/db/v5/cellphonedb.zip
+mamba install -c bioconda -c dnachun r-nmf=0.28 -y
 
-mamba install notebook -c conda-forge -y
-mamba install ipykernel -y
-```
-
-### celltypist
-
-```
-mamba create -n celltypist -c bioconda -c conda-forge celltypist scanpy=1.11.5 -y
-mamba activate celltypist
-
-# 下载数据库，其实也可以手动下，默认存储在家目录下
-python
-import celltypist
-from celltypist import models
-models.download_models()
-
-mamba install ipykernel -y
+mamba install r-irkernel -y
 ```
 
 ```
 /work/home/acfrxahp1e/miniforge3/bin/conda init
 
-conda activate celltypist
-python -m ipykernel install --name celltypist --display-name celltypist
-conda deactivate
+conda activate cellchat
+R -e "IRkernel::installspec(name = 'cellchat', displayname = 'cellchat')" 
 ```
+
+### anndataR
+
+```
+mamba create -n anndataR bioconda::bioconductor-anndatar -y
+conda activate anndataR
+
+install.packages("BiocManager")
+
+mamba install bioconda::bioconductor-rhdf5 bioconda::bioconductor-singlecellexperiment conda-forge::r-seurat conda-forge::r-seuratobject -y
+
+mamba install 
+
+mamba install r-irkernel -y
+```
+
+```
+/work/home/acfrxahp1e/miniforge3/bin/conda init
+
+conda activate anndataR
+R -e "IRkernel::installspec(name = 'anndataR', displayname = 'anndataR')" 
+```
+
 ### pySCENIC
 
 ```
 mamba create -n pyscenic python=3.10 -y
 mamba activate pyscenic
 
+mamba install pyarrow h5py -y
+
 module purge;module load compiler/gcc/9.3.0
 pip install pyscenic
+mamba install bioconda::pyscenic -y
+
+mamba install ipykernel -y
 ```
 
 ```
@@ -219,6 +189,83 @@ conda activate pyscenic
 python -m ipykernel install --name pyscenic --display-name pyscenic
 conda deactivate
 ```
+
+### CellRank
+
+```
+mamba create -n cellrank scanpy=1.12.1 pip uv scikit-learn h5py pandas=2.3.3 contourpy=1.3.3 matplotlib==3.10.8 -y
+mamba activate cellrank
+
+uv pip install cellrank
+
+# 为了RNA速率
+mamba install conda-forge::scvelo -y
+mamba install conda-forge::loompy -y
+
+# 为了Estimator
+mamba install -c conda-forge petsc4py slepc4py -y
+
+
+# 为了拟时序（考虑下要不要拟时序单独环境）
+# mamba install -c conda-forge -c bioconda palantir -y
+
+
+mamba install ipykernel -y
+```
+
+```
+/work/home/acfrxahp1e/miniforge3/bin/conda init
+
+conda activate cellrank
+python -m ipykernel install --name cellrank --display-name cellrank
+conda deactivate
+```
+
+### Cytotrace2
+
+```
+# git clone https://github.com/digitalcytometry/cytotrace2
+cd /work/home/acfrxahp1e/zhaohz/software/cytotrace2/cytotrace2_python
+mamba env create -f environment_py.yml -y
+conda activate cytotrace2-py
+pip install .
+```
+
+### Pseudotime
+
+```
+mamba create -n pseudotime -c conda-forge -c bioconda scanpy=1.12.1 palantir=1.4.4 -y
+conda activate pseudotime
+
+# paga补充
+pip install fa2-modified
+
+# slingshot
+module purge;module load compiler/gcc/9.3.0
+pip install pyslingshot
+
+
+
+mamba install conda-forge::r-seurat=5.4.0 bioconda::r-monocle3 bioconda::bioconductor-monocle -y
+
+
+mamba install ipykernel -y
+mamba install r-irkernel -ymamba install r-irkernel -y
+```
+
+```
+/work/home/acfrxahp1e/miniforge3/bin/conda init
+
+conda activate pseudotime
+python -m ipykernel install --name pseudotime --display-name pseudotime
+conda deactivate
+```
+
+
+
+
+
+
 
 
 
@@ -265,73 +312,9 @@ pip install customtkinter keyboard pyperclip requests pystray pillow
 pip install -i https://mirrors.tencent.com/pypi/simple/ --upgrade tencentcloud-sdk-python
 ```
 
-### CellRank
-
-```
-mamba create -n cellrank -y
-mamba activate cellrank
-
-mamba install pip -y
-mamba install uv -y
-
-mamba isntall scikit-learn -y
-mamba install conda-forge::h5py -y
-mamba install pandas=2.3.3 -y
-mamba install contourpy=1.3.3 -y
-mamba install matplotlib==3.10.8 -y
-uv pip install cellrank
-
-# 为了RNA速率
-mamba install conda-forge::scvelo -y
-mamba install conda-forge::loompy -y
-
-# 为了拟时序
-mamba install -c conda-forge -c bioconda palantir -y
-
-# 为了cytotrace
-pip install cellmapper
-
-mamba install ipykernel -y
-```
-
-```
-/work/home/acfrxahp1e/miniforge3/bin/conda init
-
-conda activate cellrank
-python -m ipykernel install --name cellrank --display-name cellrank
-conda deactivate
-```
-
-### Velocyto
-
-```
-# velocyto
-mamba create -n velocyto numpy scipy cython numba matplotlib scikit-learn h5py click bioconda::velocyto.py -y
-```
 
 
 
-### Eggnog-Mapper
-
-```
-mamba create -n eggnog-mapper -c bioconda eggnog-mapper -y
-mamba activate eggnog-mapper
-
-# R
-mamba install r::r-tidyverse -y
-mamba install bioconda::bioconductor-annotationforge -y
-mamba install bioconda::bioconductor-s4vectors=0.48.0 -y
-mamba install bioconda::bioconductor-go.db -y
-
-mamba install r-irkernel -y
-```
-
-```
-/work/home/acfrxahp1e/miniforge3/bin/conda init
-
-conda activate eggnog-mapper
-R -e "IRkernel::installspec(name = 'eggnog-mapper', displayname = 'eggnog-mapper')" 
-```
 
 
 
@@ -347,7 +330,7 @@ mamba activate Seurat5
 
 mamba install bioconda::bioconductor-scran -y
 
-mamba install r-irkernel -y
+mamba install r-irkernel -ymamba install r-irkernel -y
 ```
 
 ```
@@ -373,8 +356,6 @@ conda activate Monocle3
 R -e "IRkernel::installspec(name = 'Monocle3', displayname = 'Monocle3')" 
 ```
 
-
-
 ### Clustree
 
 ```
@@ -393,61 +374,6 @@ install.packages("clustree") #下载时选18合肥线比较顺利
 
 conda activate Clustree
 R -e "IRkernel::installspec(name = 'Clustree', displayname = 'Clustree')" 
-```
-
-### TDEseq
-
-```
-mamba create -n TDEseq r::r-devtools -y
-mamba activate TDEseq
-
-# 为了读取 h5 easySCF
-R
-devtools::install_github("Efdix/easySCF/r")
-quit()
-mamba install r::r-base=4.5.3 -y
-mamba install r::r-hdf5r -y
-mamba install r::r-matrix -y
-
-# 安装
-mamba install r::r-coneproj -y
-
-R
-devtools::install_github("Efdix/TDEseq", force=TRUE)
-quit()
-
-mamba install r::r-pbmcapply -y
-
-mamba install r-irkernel -y
-```
-
-```
-/work/home/acfrxahp1e/miniforge3/bin/conda init
-
-conda activate TDEseq
-R
-IRkernel::installspec(name='TDEseq', displayname='TDEseq')
-quit()
-```
-
-### DeepCellSeek (VS Code)
-
-```
-mamba create -n DeepCellSeek
-mamba activate DeepCellSeek
-
-mamba install conda-forge::r-devtools -y
-mamba install conda-forge::r-tidyverse -y
-mamba install -c conda-forge radian -y
-mamba install r-irkernel -y
-
-R.exe
-devtools::install_github("ZhangLab-Kiz/DeepCellSeek")
-quit()
-
-# 为了用notebook，试了下，之后也可以删
-mamba install notebook -c conda-forge -y
-mamba install r-irkernel -y
 ```
 
 ### r-base (VS Code)
@@ -470,7 +396,7 @@ mamba install conda-forge::r-gridextra -y
 ### Enrich (VS Code)
 
 ```
-mamba create -n Enrich conda-forge::r-base=4.5.2 -y
+mamba create -n Enrich conda-forge::r-base=4.5.3 -y
 mamba activate Enrich
 
 # notebook
@@ -503,21 +429,12 @@ conda activate Enrich
 R -e "IRkernel::installspec(name = 'Enrich', displayname = 'Enrich')" 
 ```
 
-
-
-------
-
-
-
 ## Bash
 
 ### OrthoFinder
 
 ```
-mamba create -n of3_env python=3.10 -y
-mamba activate of3_env
-mamba install bioconda::orthofinder -y
-
+mamba create -n orthofinder3 bioconda::orthofinder -y
 ```
 
 ### SRA Toolkit
@@ -527,10 +444,6 @@ wget https://ftp-trace.ncbi.nlm.nih.gov/sra/sdk/3.2.0/sratoolkit.3.2.0-centos_li
 tar -zxvf sratoolkit.3.2.0-centos_linux64.tar.gz
 rm sratoolkit.3.2.0-centos_linux64.tar.gz
 export PATH=$PWD/sratoolkit.3.2.0-centos_linux64/bin:$PATH #注意PWD的路径是否正确
-```
-### Base
-```
-mamba install pigz -y
 ```
 
 ### RepeatMasker
@@ -561,7 +474,36 @@ mamba create -n star bioconda::star -y
 mamba activate star
 ```
 
+### Velocyto
 
+```
+# velocyto
+mamba create -n velocyto numpy scipy cython numba matplotlib scikit-learn h5py click bioconda::velocyto.py -y
+```
+
+### Eggnog-Mapper
+
+```
+mamba create -n eggnog-mapper -c bioconda eggnog-mapper -y
+mamba activate eggnog-mapper
+
+# R
+mamba install r::r-tidyverse -y
+mamba install bioconda::bioconductor-annotationforge -y
+mamba install bioconda::bioconductor-s4vectors=0.48.0 -y
+mamba install bioconda::bioconductor-go.db -y
+
+mamba install r-irkernel -y
+```
+
+```
+/work/home/acfrxahp1e/miniforge3/bin/conda init
+
+conda activate eggnog-mapper
+R -e "IRkernel::installspec(name = 'eggnog-mapper', displayname = 'eggnog-mapper')" 
+```
+
+------
 
 ## VS Code
 
