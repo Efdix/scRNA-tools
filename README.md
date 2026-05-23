@@ -203,6 +203,9 @@ mamba install conda-forge::loompy -y
 # 为了Estimator
 mamba install -c conda-forge petsc4py slepc4py -y
 
+# 为了高变基因
+mamba install scikit-misc -y
+
 
 # 为了拟时序（考虑下要不要拟时序单独环境）
 # mamba install -c conda-forge -c bioconda palantir -y
