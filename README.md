@@ -170,14 +170,12 @@ R -e "IRkernel::installspec(name = 'anndataR', displayname = 'anndataR')"
 ### pySCENIC
 
 ```
-mamba create -n pyscenic python=3.10 -y
+mamba create -n pyscenic bioconda::pyscenic -y
 mamba activate pyscenic
 
-mamba install pyarrow h5py -y
+mamba install "setuptools<70.0.0" -y
 
-module purge;module load compiler/gcc/9.3.0
-pip install pyscenic
-mamba install bioconda::pyscenic -y
+
 
 mamba install ipykernel -y
 ```
