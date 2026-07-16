@@ -31,6 +31,13 @@ mamba install conda-forge::scikit-misc -y
 # 为了统计
 mamba install conda-forge::statannotations -y
 
+# 为了命令行版把矩阵传入R
+R
+install.packages('Matrix')
+
+# 为了在终端中执行notebook
+mamba install conda-forge::nbconvert -y
+
 mamba install ipykernel -y
 ```
 
@@ -39,6 +46,7 @@ mamba install ipykernel -y
 
 conda activate scanpy
 python -m ipykernel install --name scanpy --display-name scanpy
+# （容器外命令行用：python -m ipykernel install --sys-prefix --name scanpy --display-name scanpy）
 conda deactivate
 ```
 
@@ -52,6 +60,8 @@ mamba activate scvi-tools
 mamba install conda-forge::scikit-misc -y
 mamba install -c conda-forge python-igraph -y
 
+# 为了在终端中执行notebook
+mamba install conda-forge::nbconvert -y
 
 mamba install ipykernel -y
 ```
@@ -61,6 +71,7 @@ mamba install ipykernel -y
 
 conda activate scvi-tools
 python -m ipykernel install --name scvi-tools --display-name scvi-tools
+# （容器外命令行用：python -m ipykernel install --sys-prefix --name scvi-tools --display-name scvi-tools）
 conda deactivate
 ```
 
@@ -262,7 +273,70 @@ python -m ipykernel install --name pseudotime --display-name pseudotime
 conda deactivate
 ```
 
+### create_cistarget_databases 
 
+```
+# Clone git repo.
+git clone https://github.com/aertslab/create_cisTarget_databases
+
+cd create_cisTarget_databases
+
+# Display to which value ${create_cistarget_databases_dir} variable should be set.
+echo "create_cistarget_databases_dir='""${PWD}""'"
+
+# Create conda environment.
+mamba create -n create_cistarget_databases \
+    'python=3.10' \
+    'numpy=1.21' \
+    'pandas>=1.4.1' \
+    'pyarrow>=7.0.0' \
+    'numba>=0.55.1' \
+    'python-flatbuffers'
+
+
+
+# Install Cluster-Buster
+# Activate conda environment.
+conda activate create_cistarget_databases
+
+cd "${CONDA_PREFIX}/bin"
+
+# Download precompiled Cluster-Buster binary.
+wget https://resources.aertslab.org/cistarget/programs/cbust
+
+# Make downloaded binary executable.
+chmod a+x cbust
+
+# Clone Cluster-Buster repo.
+git clone https://github.com/weng-lab/cluster-buster
+
+cd cluster-buster
+
+# Compile Cluster-Buster.
+make cbust
+
+# Activate conda environment.
+conda activate create_cistarget_databases
+
+# Copy CLuster-Buster binary of your choice in conda environment.
+cp -a cbust "${CONDA_PREFIX}/bin/cbust"
+
+
+# Install UCSC tools
+# Activate conda environment.
+conda activate create_cistarget_databases
+
+cd "${CONDA_PREFIX}/bin"
+
+# Download liftOver.
+wget http://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/liftOver
+
+# Download bigWigAverageOverBed.
+wget http://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bigWigAverageOverBed
+
+# Make downloaded binaries executable.
+chmod a+x liftOver bigWigAverageOverBed
+```
 
 
 
@@ -341,22 +415,6 @@ conda activate Seurat5
 R -e "IRkernel::installspec(name = 'Seurat5', displayname = 'Seurat5')" 
 ```
 
-### Monocle3
-
-```
-mamba create -n Monocle3 conda-forge::r-seurat=5.4.0  -y
-mamba activate Monocle3
-mamba install bioconda::r-monocle3=1.4.26 -y
-mamba install r-irkernel -y
-```
-
-```
-/work/home/acfrxahp1e/miniforge3/bin/conda init
-
-conda activate Monocle3
-R -e "IRkernel::installspec(name = 'Monocle3', displayname = 'Monocle3')" 
-```
-
 ### Clustree
 
 ```
@@ -377,40 +435,6 @@ conda activate Clustree
 R -e "IRkernel::installspec(name = 'Clustree', displayname = 'Clustree')" 
 ```
 
-### r-base (VS Code)
-
-```
-mamba create -n r-base conda-forge::r-base=4.5.2 -y
-mamba activate r-base
-
-# notebook
-    mamba install notebook -c conda-forge -y
-    mamba install r-irkernel -y
-
-mamba install r::r-ggvenndiagram -y
-mamba install r::r-patchwork -y
-mamba install conda-forge::r-tidyverse -y
-mamba install conda-forge::r-eulerr -y
-mamba install conda-forge::r-gridextra -y
-```
-
-### Enrich (VS Code)
-
-```
-mamba create -n Enrich conda-forge::r-base=4.5.3 -y
-mamba activate Enrich
-
-# notebook
-mamba install notebook -c conda-forge -y
-mamba install r-irkernel -y
-
-mamba install conda-forge::r-tidyverse -y
-
-R.exe
-install.packages("BiocManager")
-BiocManager::install("clusterProfiler")
-```
-
 ### Enrich
 
 ```
@@ -429,6 +453,32 @@ mamba install r-irkernel -y
 conda activate Enrich
 R -e "IRkernel::installspec(name = 'Enrich', displayname = 'Enrich')" 
 ```
+
+### ClusterGVis
+
+```
+mamba create -n ClusterGVis seurat r-devtools bioconductor-complexheatmap bioconductor-tcseq -y
+conda activate ClusterGVis
+devtools::install_github("junjunlab/ClusterGVis")
+```
+
+```
+/work/home/acfrxahp1e/miniforge3/bin/conda init
+
+conda activate pseudotime
+R -e "IRkernel::installspec(name = 'ClusterGVis', displayname = 'ClusterGVis')" 
+conda deactivate
+```
+
+
+
+
+
+
+
+
+
+
 
 ## Bash
 
