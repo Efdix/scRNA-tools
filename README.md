@@ -35,6 +35,10 @@ mamba install conda-forge::statannotations -y
 R
 install.packages('Matrix')
 
+mamba install main::matplotlib-venn -y
+
+mamba install conda-forge::moscot -y
+
 # 为了在终端中执行notebook
 mamba install conda-forge::nbconvert -y
 
@@ -138,46 +142,6 @@ python -m ipykernel install --name cpdb --display-name cpdb
 conda deactivate
 ```
 
-### CellChat
-
-```
-mamba create -n cellchat bioconda::bioconductor-biocgenerics dnachun::r-cellchat=2.1.2 -y
-conda activate cellchat
-
-mamba install -c bioconda -c dnachun r-nmf=0.28 -y
-
-mamba install r-irkernel -y
-```
-
-```
-/work/home/acfrxahp1e/miniforge3/bin/conda init
-
-conda activate cellchat
-R -e "IRkernel::installspec(name = 'cellchat', displayname = 'cellchat')" 
-```
-
-### anndataR
-
-```
-mamba create -n anndataR bioconda::bioconductor-anndatar -y
-conda activate anndataR
-
-install.packages("BiocManager")
-
-mamba install bioconda::bioconductor-rhdf5 bioconda::bioconductor-singlecellexperiment conda-forge::r-seurat conda-forge::r-seuratobject -y
-
-mamba install 
-
-mamba install r-irkernel -y
-```
-
-```
-/work/home/acfrxahp1e/miniforge3/bin/conda init
-
-conda activate anndataR
-R -e "IRkernel::installspec(name = 'anndataR', displayname = 'anndataR')" 
-```
-
 ### pySCENIC
 
 ```
@@ -186,7 +150,7 @@ mamba activate pyscenic
 
 mamba install "setuptools<70.0.0" -y
 
-
+mamba install scanpy -y
 
 mamba install ipykernel -y
 ```
@@ -216,10 +180,6 @@ mamba install -c conda-forge petsc4py slepc4py -y
 
 # 为了高变基因
 mamba install scikit-misc -y
-
-
-# 为了拟时序（考虑下要不要拟时序单独环境）
-# mamba install -c conda-forge -c bioconda palantir -y
 
 
 mamba install ipykernel -y
@@ -270,6 +230,10 @@ mamba install r-irkernel -ymamba install r-irkernel -y
 
 conda activate pseudotime
 python -m ipykernel install --name pseudotime --display-name pseudotime
+conda deactivate
+
+conda activate pseudotime
+R -e "IRkernel::installspec(name = 'pseudotime', displayname = 'pseudotime')" 
 conda deactivate
 ```
 
@@ -338,61 +302,6 @@ wget http://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bigWigAverageOverBed
 chmod a+x liftOver bigWigAverageOverBed
 ```
 
-
-
-
-
-
-
-### base (VS Code)
-
-```
-mamba install pandas -y
-mamba install conda-forge::pandoc -y
-mamba install bioconda::pysradb -y
-pip install biopython
-```
-
-### chatcellanno (VS Code)
-
-```
-# 1. 创建新环境 (Python 3.9 或 3.10 均可)
-mamba create -n chatcellanno python=3.9 -y
-
-# 2. 激活环境
-conda activate chatcellanno
-
-# 3. 安装必要的轻量级依赖
-mamba install pandas pyperclip pyinstaller openpyxl -y 
-#pip install windnd （改为pyside6后就不需要这个了）
-# (安装 openpyxl 是为了支持未来可能读取 excel，目前 pandas 需要它)
-
-# 4. 确保 tkinter 已安装 (通常 python 自带，如果没有报错则跳过)
-python -c "import tkinter; print('Tkinter OK')"
-
-# 5. 界面化
-mamba install main::pyside6 -y
-
-pip install gseapy # 不能用mamba，bioconda上的有问题
-```
-
-### Word-Palace (VS Code)
-
-```
-mamba create -n word-palace -y
-mamba activate word-palace
-mamba install pip -y
-
-pip install customtkinter keyboard pyperclip requests pystray pillow
-pip install -i https://mirrors.tencent.com/pypi/simple/ --upgrade tencentcloud-sdk-python
-```
-
-
-
-
-
-
-
 ------
 
 ## R
@@ -413,6 +322,7 @@ mamba install r-irkernel -ymamba install r-irkernel -y
 
 conda activate Seurat5
 R -e "IRkernel::installspec(name = 'Seurat5', displayname = 'Seurat5')" 
+conda deactivate
 ```
 
 ### Clustree
@@ -433,6 +343,7 @@ install.packages("clustree") #下载时选18合肥线比较顺利
 
 conda activate Clustree
 R -e "IRkernel::installspec(name = 'Clustree', displayname = 'Clustree')" 
+conda deactivate
 ```
 
 ### Enrich
@@ -452,6 +363,7 @@ mamba install r-irkernel -y
 
 conda activate Enrich
 R -e "IRkernel::installspec(name = 'Enrich', displayname = 'Enrich')" 
+conda deactivate
 ```
 
 ### ClusterGVis
@@ -465,18 +377,99 @@ devtools::install_github("junjunlab/ClusterGVis")
 ```
 /work/home/acfrxahp1e/miniforge3/bin/conda init
 
-conda activate pseudotime
+conda activate ClusterGVis
 R -e "IRkernel::installspec(name = 'ClusterGVis', displayname = 'ClusterGVis')" 
 conda deactivate
 ```
 
+### bulk
 
+```
+mamba create -n bioconda::bioconductor-complexheatmap r::r-factoextra r::r-dendextend r::r-rcolorbrewer r::r-tidyverse bioconda::bioconductor-edger bioconda::bioconductor-deseq2 conda-forge::r-magick -y
+conda activate bulk
 
+# 手动下载GenomeInfoDbData包，然后让A老师在bulk环境中本地安装
+# https://mghp.osn.xsede.org/bir190004-bucket01/archive.bioconductor.org/packages/3.18/data/annotation/src/contrib/GenomeInfoDbData_1.2.11.tar.gz
 
+mamba install r::r-venndiagram
+mamba install r::r-ggvenndiagram
 
+mamba install r::r-irkernel jupyter -y
+```
 
+```
+/work/home/acfrxahp1e/miniforge3/bin/conda init
 
+conda activate bulk
+R -e "IRkernel::installspec(name = 'bulk', displayname = 'bulk')" 
+conda deactivate
+```
 
+### CellChat
+
+```
+mamba create -n cellchat bioconda::bioconductor-biocgenerics dnachun::r-cellchat=2.1.2 -y
+conda activate cellchat
+
+mamba install -c bioconda -c dnachun r-nmf=0.28 -y
+
+mamba install r-irkernel -y
+```
+
+```
+/work/home/acfrxahp1e/miniforge3/bin/conda init
+
+conda activate cellchat
+R -e "IRkernel::installspec(name = 'cellchat', displayname = 'cellchat')" 
+conda deactivate
+```
+
+### anndataR
+
+```
+# 备注，最新版是让A老师直接装的，用mamba装不了最新版
+
+mamba create -n anndatar bioconda::bioconductor-anndatar -y
+conda activate anndatar
+
+R
+install.packages("BiocManager")
+
+mamba install bioconda::bioconductor-rhdf5 bioconda::bioconductor-singlecellexperiment conda-forge::r-seurat conda-forge::r-seuratobject -y
+
+mamba install r-irkernel -y
+```
+
+```
+/work/home/acfrxahp1e/miniforge3/bin/conda init
+
+conda activate anndatar
+R -e "IRkernel::installspec(name = 'anndatar', displayname = 'anndatar')" 
+conda deactivate
+```
+
+### Deconv
+
+```
+mamba create -n deconv r::r-devtools -y
+conda activate deconv
+
+mamba install -c conda-forge -c bioconda r-snowfall r-nmf r-gplots bioconductor-scran bioconductor-biocparallel -y
+
+R
+library("devtools");
+install_github("Danko-Lab/BayesPrism/BayesPrism")
+
+mamba install r::r-irkernel jupyter -y
+```
+
+```
+/work/home/acfrxahp1e/miniforge3/bin/conda init
+
+conda activate deconv
+R -e "IRkernel::installspec(name = 'deconv', displayname = 'deconv')"
+conda deactivate
+```
 
 
 
@@ -578,3 +571,53 @@ mamba.exe shell hook -s powershell | Out-String | Invoke-Expression
 jupyter kernelspec list # 查看添加了哪些内核
 jupyter kernelspec uninstall xxx -y # 删除xxx内核（注意替换xxx）
 ```
+
+
+
+## 本地
+
+### base (VS Code)
+
+```
+mamba install pandas -y
+mamba install conda-forge::pandoc -y
+mamba install bioconda::pysradb -y
+pip install biopython
+```
+
+### chatcellanno (VS Code)
+
+```
+# 1. 创建新环境 (Python 3.9 或 3.10 均可)
+mamba create -n chatcellanno python=3.9 -y
+
+# 2. 激活环境
+conda activate chatcellanno
+
+# 3. 安装必要的轻量级依赖
+mamba install pandas pyperclip pyinstaller openpyxl -y 
+#pip install windnd （改为pyside6后就不需要这个了）
+# (安装 openpyxl 是为了支持未来可能读取 excel，目前 pandas 需要它)
+
+# 4. 确保 tkinter 已安装 (通常 python 自带，如果没有报错则跳过)
+python -c "import tkinter; print('Tkinter OK')"
+
+# 5. 界面化
+mamba install main::pyside6 -y
+
+pip install gseapy # 不能用mamba，bioconda上的有问题
+```
+
+### Word-Palace (VS Code)
+
+```
+mamba create -n word-palace -y
+mamba activate word-palace
+mamba install pip -y
+
+pip install customtkinter keyboard pyperclip requests pystray pillow
+pip install -i https://mirrors.tencent.com/pypi/simple/ --upgrade tencentcloud-sdk-python
+```
+
+
+
