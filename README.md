@@ -385,11 +385,12 @@ conda deactivate
 ### bulk
 
 ```
-mamba create -n bioconda::bioconductor-complexheatmap r::r-factoextra r::r-dendextend r::r-rcolorbrewer r::r-tidyverse bioconda::bioconductor-edger bioconda::bioconductor-deseq2 conda-forge::r-magick -y
+mamba create -n bioconda::bioconductor-complexheatmap r::r-factoextra r::r-dendextend r::r-rcolorbrewer r::r-tidyverse bioconda::bioconductor-edger bioconda::bioconductor-deseq2 bioconda::bioconductor-limma conda-forge::r-magick -y
 conda activate bulk
 
 # 手动下载GenomeInfoDbData包，然后让A老师在bulk环境中本地安装
 # https://mghp.osn.xsede.org/bir190004-bucket01/archive.bioconductor.org/packages/3.18/data/annotation/src/contrib/GenomeInfoDbData_1.2.11.tar.gz
+
 
 mamba install r::r-venndiagram
 mamba install r::r-ggvenndiagram
@@ -454,13 +455,12 @@ conda deactivate
 mamba create -n deconv r::r-devtools -y
 conda activate deconv
 
-mamba install -c conda-forge -c bioconda r-snowfall r-nmf r-gplots bioconductor-scran bioconductor-biocparallel -y
+mamba install -c conda-forge -c bioconda r-snowfall r-nmf r-gplots bioconductor-scran bioconductor-biocparallel r::r-irkernel jupyter r-dplyr -y
 
 R
 library("devtools");
 install_github("Danko-Lab/BayesPrism/BayesPrism")
-
-mamba install r::r-irkernel jupyter -y
+install.packages("dplyr")
 ```
 
 ```
